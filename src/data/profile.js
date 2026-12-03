@@ -71,7 +71,7 @@ export const education = [
   },
   {
     label: "2018 - 2021",
-    title: "Sekolah Menengah Atas",
+    title: "SMA Negeri 1 Raja Ampat",
     subtitle: "Jurusan MIPA",
     text: "Mulai tertarik pada pengembangan game dan sistem digital.",
   },
