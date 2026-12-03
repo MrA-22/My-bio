@@ -17,9 +17,11 @@ export default function Home() {
     <>
       <Hero />
 
-      <div className="border-y border-line py-4">
-        <Marquee items={profile.ticker} duration={50} />
-        <Marquee items={reversedTicker} reverse outline duration={60} />
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="overflow-hidden border-y border-line py-2">
+          <Marquee items={profile.ticker} duration={40} />
+          <Marquee items={reversedTicker} reverse outline duration={50} />
+        </div>
       </div>
 
       <Work />
