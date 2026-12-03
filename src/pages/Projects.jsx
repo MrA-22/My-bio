@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AnimatePresence, motion } from "framer-motion"
+import ProjectCard from "../components/ui/ProjectCard"
 import { projectsData } from "../data/projects"
 import useDocumentTitle from "../hooks/useDocumentTitle"
 
@@ -10,69 +10,8 @@ const tabs = [
   { key: "game", label: "Game" },
 ]
 
-function ProjectCard({ project }) {
-  const [imgFailed, setImgFailed] = useState(false)
-  const cover = project.cover || project.images?.[0]?.url
-  const icon = project.section === "game" ? "🎮" : "🌐"
-
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.25 }}
-    >
-      <Link
-        to={`/projects/${project.id}`}
-        className="group block h-full bg-black/40 backdrop-blur-xl rounded-2xl border border-white/10 hover:border-cyan-400/40 hover:-translate-y-1 transition duration-300 overflow-hidden"
-      >
-        <div className="relative h-44 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 overflow-hidden">
-          {cover && !imgFailed ? (
-            <img
-              src={cover}
-              alt={project.name}
-              loading="lazy"
-              onError={() => setImgFailed(true)}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-5xl">
-              {icon}
-            </div>
-          )}
-
-          {project.demoUrl && (
-            <span className="absolute top-3 right-3 text-[11px] px-2.5 py-0.5 rounded-full bg-black/70 border border-cyan-400/40 text-cyan-300">
-              Live Demo
-            </span>
-          )}
-        </div>
-
-        <div className="p-5 space-y-3">
-          <h2 className="text-xl font-semibold text-cyan-400">{project.name}</h2>
-          <p className="text-gray-400 text-sm leading-relaxed">{project.desc}</p>
-
-          {project.tech.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </Link>
-    </motion.div>
-  )
-}
-
 export default function Projects() {
-  useDocumentTitle("Projects")
+  useDocumentTitle("Project")
   const [query, setQuery] = useState("")
   const [tab, setTab] = useState("all")
 
@@ -93,16 +32,41 @@ export default function Projects() {
       : projectsData.filter((p) => p.section === key).length
 
   return (
-    <div className="min-h-screen max-w-6xl mx-auto px-6 pt-28 pb-20 space-y-12 text-white">
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-          Projects
-        </h1>
-        <p className="text-gray-400">
-          Collection of my work in Game Development and Web Development
-        </p>
+    <div className="mx-auto max-w-6xl px-6 pb-24 pt-36 md:pt-44">
+      <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+        <span className="h-px w-8 bg-accent" />
+        Portofolio
+      </p>
 
-        <div className="max-w-md mx-auto pt-2">
+      <h1 className="mt-5 font-display text-6xl font-medium leading-[1] tracking-tight md:text-8xl [&_em]:italic [&_em]:text-accent">
+        Semua <em>project</em>
+      </h1>
+
+      <p className="mt-6 max-w-xl text-lg text-muted">
+        Kumpulan karya game dan web yang pernah saya buat.
+      </p>
+
+      <div className="mt-12 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-wrap gap-2" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => setTab(t.key)}
+              className={`rounded-full border px-5 py-2 text-sm transition-colors ${
+                tab === t.key
+                  ? "border-accent bg-accent text-paper font-semibold"
+                  : "border-line text-muted hover:border-accent hover:text-accent"
+              }`}
+            >
+              {t.label} ({countFor(t.key)})
+            </button>
+          ))}
+        </div>
+
+        <div>
           <label htmlFor="project-search" className="sr-only">
             Cari project
           </label>
@@ -111,47 +75,28 @@ export default function Projects() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari project atau teknologi..."
-            className="w-full px-4 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/60"
+            placeholder="Cari nama atau teknologi"
+            className="w-full rounded-full border border-line bg-panel/60 px-5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted/70 focus:border-accent md:w-72"
           />
-        </div>
-
-        <div className="flex justify-center gap-2 pt-2" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={`px-4 py-1.5 rounded-full text-sm transition ${
-                tab === t.key
-                  ? "bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-[0_0_15px_rgba(34,211,238,0.3)]"
-                  : "bg-white/5 text-gray-400 hover:text-white border border-white/10"
-              }`}
-            >
-              {t.label} ({countFor(t.key)})
-            </button>
-          ))}
         </div>
       </div>
 
-      <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <AnimatePresence mode="popLayout">
-          {filtered.map((p) => (
-            <ProjectCard key={p.id} project={p} />
+      {filtered.length > 0 ? (
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((project) => (
+            <li key={project.id}>
+              <ProjectCard project={project} />
+            </li>
           ))}
-        </AnimatePresence>
-      </motion.div>
-
-      {filtered.length === 0 && (
-        <div className="text-center py-12 text-gray-400 bg-black/30 rounded-2xl border border-white/10">
-          Project tidak ditemukan.{" "}
-          <Link to="/contact" className="text-cyan-300 hover:underline">
+        </ul>
+      ) : (
+        <p className="py-20 text-center text-muted">
+          Tidak ada project yang cocok.{" "}
+          <Link to="/contact" className="text-accent underline underline-offset-4">
             Hubungi saya
           </Link>{" "}
-          jika ingin berdiskusi.
-        </div>
+          kalau mau diskusi.
+        </p>
       )}
     </div>
   )

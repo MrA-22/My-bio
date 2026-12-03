@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom"
 import { AnimatePresence, motion } from "framer-motion"
 import Navbar from "./components/layout/Navbar"
 import Footer from "./components/layout/Footer"
+import ScrollProgress from "./components/ui/ScrollProgress"
 import Home from "./pages/Home"
 
 const Projects = lazy(() => import("./pages/Projects"))
@@ -13,7 +14,7 @@ const NotFound = lazy(() => import("./pages/NotFound"))
 function PageLoader() {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="w-10 h-10 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin" />
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
     </div>
   )
 }
@@ -22,17 +23,18 @@ export default function App() {
   const location = useLocation()
 
   return (
-    <div className="bg-gray-950 text-white min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <ScrollProgress />
       <Navbar />
 
       <main className="flex-1">
         <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -24 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
           >
             <Suspense fallback={<PageLoader />}>
               <Routes location={location}>

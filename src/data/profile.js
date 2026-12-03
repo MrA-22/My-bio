@@ -3,12 +3,21 @@ export const profile = {
   role: "Game & Web Developer",
   email: "ariflgln@email.com",
   location: "Indonesia",
+  startYear: 2021,
+  githubUser: "MrA-22",
   cvUrl: "/document/Arif Rasyid Game & Web Developer.pdf",
-  roles: [
-    "Game Developer 🎮",
-    "Web Developer 🌐",
-    "VR Enthusiast 🥽",
-    "Problem Solver ⚡",
+  learning: ["Unreal Engine", "VR"],
+  ticker: [
+    "C#",
+    "Unity",
+    "Unreal Engine",
+    "VR",
+    "React",
+    "Tailwind CSS",
+    "JavaScript",
+    "Node.js",
+    "Python",
+    "Kotlin",
   ],
   socials: [
     { name: "GitHub", url: "https://github.com/MrA-22" },
@@ -20,15 +29,15 @@ export const profile = {
 
 export const skillGroups = [
   {
-    title: "Game Development",
+    title: "Game",
     skills: [
       { name: "C#", level: 80 },
-      { name: "Unity Engine", level: 75 },
-      { name: "Gameplay Systems", level: 80 },
+      { name: "Unity", level: 75 },
+      { name: "Gameplay systems", level: 80 },
     ],
   },
   {
-    title: "Web Frontend",
+    title: "Web frontend",
     skills: [
       { name: "HTML", level: 85 },
       { name: "CSS", level: 85 },
@@ -38,32 +47,32 @@ export const skillGroups = [
     ],
   },
   {
-    title: "Backend & Integration",
+    title: "Backend",
     skills: [
       { name: "Node.js", level: 65 },
       { name: "Python", level: 75 },
-      { name: "API Integration", level: 70 },
+      { name: "Integrasi API", level: 70 },
     ],
   },
 ]
 
 export const timeline = [
-  { label: "2021", text: "Mulai belajar coding" },
-  { label: "2023", text: "Explore web & game system, membuat WA-bot" },
-  { label: "2026", text: "Fokus ke Game Development" },
+  { label: "2021", text: "Mulai belajar coding." },
+  { label: "2023", text: "Mulai menjajal web dan sistem game, membuat bot WhatsApp." },
+  { label: "2026", text: "Fokus ke game development." },
 ]
 
 export const education = [
   {
-    label: "2021 - Sekarang",
+    label: "2021 - sekarang",
     title: "Universitas Muhammadiyah Parepare",
     subtitle: "Informatika / Teknik Komputer",
-    text: "Mempelajari dasar pemrograman, struktur data, software engineering, serta pengembangan aplikasi web dan game.",
+    text: "Dasar pemrograman, struktur data, software engineering, serta pengembangan aplikasi web dan game.",
   },
   {
     label: "2018 - 2021",
     title: "Sekolah Menengah Atas",
     subtitle: "Jurusan MIPA",
-    text: "Mulai tertarik dalam pengembangan game dan sistem digital.",
+    text: "Mulai tertarik pada pengembangan game dan sistem digital.",
   },
 ]

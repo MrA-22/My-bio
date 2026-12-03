@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { AnimatePresence, motion } from "framer-motion"
+import ThemeToggle from "../ui/ThemeToggle"
+import CommandPalette from "../ui/CommandPalette"
 
 const links = [
-  { to: "/", label: "Home" },
-  { to: "/projects", label: "Projects" },
-  { to: "/contact", label: "Contact" },
+  { to: "/", label: "Beranda" },
+  { to: "/projects", label: "Project" },
+  { to: "/contact", label: "Kontak" },
 ]
 
-const mobileLinkClass = ({ isActive }) =>
-  isActive
-    ? "text-cyan-400 font-semibold"
-    : "text-gray-300 hover:text-cyan-400 transition"
+const modKey =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)
+    ? "⌘"
+    : "Ctrl"
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -23,104 +25,137 @@ export default function Navbar() {
   }, [pathname])
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10)
-    handleScroll()
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
+    const handleKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setPaletteOpen((v) => !v)
+      }
+    }
+    window.addEventListener("keydown", handleKey)
+    return () => window.removeEventListener("keydown", handleKey)
   }, [])
 
   return (
-    <nav
-      className={`fixed top-0 left-0 w-full z-50 backdrop-blur-md border-b transition-colors duration-300 ${
-        scrolled || open
-          ? "bg-gray-950/90 border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
-          : "bg-gray-900/40 border-transparent"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
-        <Link to="/" className="text-xl font-bold text-cyan-400">
-          Mr. A Dev
-        </Link>
-
-        <div className="hidden md:flex gap-8">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === "/"}
-              className="relative py-1"
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={
-                      isActive
-                        ? "text-cyan-400 font-semibold"
-                        : "text-gray-300 hover:text-cyan-400 transition"
-                    }
-                  >
-                    {link.label}
-                  </span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded bg-cyan-400"
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          aria-label={open ? "Tutup menu" : "Buka menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-          className="md:hidden w-8 h-8 flex flex-col items-center justify-center gap-1.5"
-        >
-          <motion.span
-            animate={open ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }}
-            className="block w-6 h-0.5 bg-white"
-          />
-          <motion.span
-            animate={{ opacity: open ? 0 : 1 }}
-            className="block w-6 h-0.5 bg-white"
-          />
-          <motion.span
-            animate={open ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }}
-            className="block w-6 h-0.5 bg-white"
-          />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden border-t border-white/10"
+    <>
+      <header className="fixed inset-x-0 top-4 z-50 px-4">
+        <div className="mx-auto max-w-3xl">
+          <nav
+            aria-label="Utama"
+            className="flex items-center justify-between gap-2 rounded-full border border-line bg-paper/70 p-2 backdrop-blur-xl shadow-lg shadow-black/10"
           >
-            <div className="px-6 py-4 flex flex-col gap-4">
+            <Link
+              to="/"
+              aria-label="Beranda"
+              className="grid h-9 w-9 place-items-center rounded-full bg-accent font-display text-lg font-semibold text-paper"
+            >
+              AR
+            </Link>
+
+            <div className="hidden md:flex items-center gap-1">
               {links.map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
                   end={link.to === "/"}
-                  className={mobileLinkClass}
+                  className="relative rounded-full px-4 py-2 text-sm"
                 >
-                  {link.label}
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-pill"
+                          transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                          className="absolute inset-0 rounded-full bg-ink/10"
+                        />
+                      )}
+                      <span
+                        className={`relative transition-colors ${
+                          isActive ? "text-ink" : "text-muted hover:text-ink"
+                        }`}
+                      >
+                        {link.label}
+                      </span>
+                    </>
+                  )}
                 </NavLink>
               ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Buka pencarian cepat"
+                className="hidden lg:flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                Cari
+                <kbd className="font-mono text-[10px]">{modKey} K</kbd>
+              </button>
+
+              <ThemeToggle />
+
+              <Link
+                to="/contact"
+                className="hidden sm:inline-flex rounded-full bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:brightness-110"
+              >
+                Hubungi
+              </Link>
+
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                onClick={() => setOpen((v) => !v)}
+                className="md:hidden rounded-full border border-line px-4 py-2 text-sm text-muted transition-colors hover:text-ink"
+              >
+                {open ? "Tutup" : "Menu"}
+              </button>
+            </div>
+          </nav>
+
+          <AnimatePresence>
+            {open && (
+              <motion.nav
+                id="mobile-menu"
+                aria-label="Menu seluler"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="md:hidden mt-2 flex flex-col gap-1 rounded-3xl border border-line bg-paper/95 p-3 backdrop-blur-xl"
+              >
+                {links.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.to === "/"}
+                    className={({ isActive }) =>
+                      `rounded-2xl px-4 py-3 ${
+                        isActive ? "bg-ink/10 text-ink" : "text-muted hover:text-ink"
+                      }`
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    setPaletteOpen(true)
+                  }}
+                  className="rounded-2xl px-4 py-3 text-left text-muted hover:text-ink"
+                >
+                  Cari cepat
+                </button>
+              </motion.nav>
+            )}
+          </AnimatePresence>
+        </div>
+      </header>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </>
   )
 }

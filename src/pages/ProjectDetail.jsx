@@ -1,12 +1,70 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useParams, Link } from "react-router-dom"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { projectsData } from "../data/projects"
 import LiveWebPreview from "../components/clones/LiveWebPreview"
 import PhoneMockup from "../components/clones/PhoneMockup"
 import KasirProClone from "../components/clones/KasirProClone"
-import AnimatedText from "../components/ui/AnimatedText"
+import Reveal from "../components/ui/Reveal"
+import { primaryBtn, ghostBtn } from "../components/ui/buttons"
 import useDocumentTitle from "../hooks/useDocumentTitle"
+
+function Label({ children }) {
+  return (
+    <h2 className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+      <span className="h-px w-8 bg-accent" />
+      {children}
+    </h2>
+  )
+}
+
+function ParallaxFrame({ src, alt }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  })
+  const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"])
+
+  return (
+    <div
+      ref={ref}
+      className="relative mt-12 aspect-[16/8] overflow-hidden rounded-3xl border border-line bg-panel"
+    >
+      <motion.img
+        src={src}
+        alt={alt}
+        style={{ y }}
+        className="absolute left-0 top-[-10%] h-[120%] w-full object-cover"
+      />
+    </div>
+  )
+}
+
+function CoverBanner({ src, alt }) {
+  const [orientation, setOrientation] = useState("pending")
+
+  useEffect(() => {
+    let active = true
+    const probe = new Image()
+    probe.onload = () => {
+      if (active) {
+        setOrientation(probe.naturalWidth >= probe.naturalHeight ? "landscape" : "portrait")
+      }
+    }
+    probe.onerror = () => {
+      if (active) setOrientation("failed")
+    }
+    probe.src = src
+    return () => {
+      active = false
+    }
+  }, [src])
+
+  if (orientation !== "landscape") return null
+
+  return <ParallaxFrame src={src} alt={alt} />
+}
 
 function Lightbox({ images, index, onClose, onChange }) {
   useEffect(() => {
@@ -26,13 +84,15 @@ function Lightbox({ images, index, onClose, onChange }) {
   }, [index, images.length, onClose, onChange])
 
   const image = images[index]
+  const buttonClass =
+    "grid h-11 min-w-11 place-items-center rounded-full border border-white/30 bg-black/40 px-4 text-sm text-white backdrop-blur transition-colors hover:bg-white hover:text-black"
 
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
       aria-label="Galeri screenshot"
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-black/90 backdrop-blur-md p-4"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 bg-black/90 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -40,11 +100,10 @@ function Lightbox({ images, index, onClose, onChange }) {
     >
       <button
         type="button"
-        aria-label="Tutup"
         onClick={onClose}
-        className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 px-3 py-1 rounded-lg transition"
+        className={`absolute right-4 top-4 ${buttonClass}`}
       >
-        ✕
+        Tutup
       </button>
 
       {images.length > 1 && (
@@ -56,9 +115,9 @@ function Lightbox({ images, index, onClose, onChange }) {
               e.stopPropagation()
               onChange((index - 1 + images.length) % images.length)
             }}
-            className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full transition"
+            className={`absolute left-3 top-1/2 -translate-y-1/2 md:left-6 ${buttonClass}`}
           >
-            ‹
+            ←
           </button>
           <button
             type="button"
@@ -67,9 +126,9 @@ function Lightbox({ images, index, onClose, onChange }) {
               e.stopPropagation()
               onChange((index + 1) % images.length)
             }}
-            className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 w-10 h-10 rounded-full transition"
+            className={`absolute right-3 top-1/2 -translate-y-1/2 md:right-6 ${buttonClass}`}
           >
-            ›
+            →
           </button>
         </>
       )}
@@ -78,10 +137,10 @@ function Lightbox({ images, index, onClose, onChange }) {
         src={image.url}
         alt={image.desc || "Screenshot"}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[78vh] max-w-full rounded-xl object-contain"
+        className="max-h-[78vh] max-w-full rounded-2xl object-contain"
       />
 
-      <p className="text-sm text-gray-300 text-center">
+      <p className="text-center text-sm text-white/70">
         {image.desc} {images.length > 1 && `(${index + 1}/${images.length})`}
       </p>
     </motion.div>
@@ -102,18 +161,21 @@ export default function ProjectDetail() {
 
   if (!project) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-white gap-4 px-6">
-        <p className="text-lg text-gray-300">Project not found</p>
-        <Link
-          to="/projects"
-          className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm text-cyan-300 transition"
-        >
-          ← Kembali ke Projects
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col items-start justify-center px-6 pt-24">
+        <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
+          Error 404
+        </p>
+        <h1 className="mt-5 font-display text-6xl font-medium leading-[1.02] tracking-tight md:text-7xl">
+          Project <em className="italic text-accent">tidak ditemukan.</em>
+        </h1>
+        <Link to="/projects" className={`${primaryBtn} mt-10`}>
+          Kembali ke daftar project
         </Link>
       </div>
     )
   }
 
+  const cover = project.cover || project.images?.[0]?.url
   const images = (project.images || []).filter((img) => !failed[img.url])
   const videos = (project.videos || []).filter((vid) => !failed[vid.url])
   const total = projectsData.length
@@ -121,199 +183,190 @@ export default function ProjectDetail() {
   const nextProject = projectsData[(projectIndex + 1) % total]
 
   return (
-    <div className="min-h-screen px-6 pt-28 pb-20 max-w-5xl mx-auto text-white space-y-10">
-      <div>
-        <Link
-          to="/projects"
-          className="inline-block text-sm text-gray-400 hover:text-cyan-400 transition"
-        >
-          ← Back to Projects
-        </Link>
-      </div>
+    <div className="mx-auto max-w-5xl px-6 pb-24 pt-36 md:pt-44">
+      <Link
+        to="/projects"
+        className="text-sm text-muted transition-colors hover:text-accent"
+      >
+        ← Semua project
+      </Link>
 
-      <div className="space-y-3">
-        <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-          <AnimatedText text={project.name} />
+      <header className="mt-8 border-b border-line pb-12">
+        <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+          <span className="h-px w-8 bg-accent" />
+          {project.section}
+          {project.badge && <span className="text-muted">/ {project.badge}</span>}
+        </p>
+
+        <h1 className="mt-5 font-display text-6xl font-medium leading-[1] tracking-tight md:text-8xl">
+          {project.name}
         </h1>
 
-        <div className="flex flex-wrap gap-2">
-          {project.badge && (
-            <span className="inline-block text-xs px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400 text-purple-300">
-              {project.badge}
-            </span>
-          )}
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+          {project.desc}
+        </p>
 
-          {project.tech.map((t) => (
-            <span
-              key={t}
-              className="inline-block text-xs px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-
-        <p className="text-gray-400 leading-relaxed">{project.desc}</p>
+        {project.tech.length > 0 && (
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {project.tech.map((t) => (
+              <li
+                key={t}
+                className="rounded-full border border-line px-4 py-1.5 font-mono text-xs text-muted"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
 
         {(project.botNumber || project.apkUrl) && (
-          <div className="flex flex-wrap items-center gap-3 mt-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             {project.botNumber && (
-              <motion.a
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+              <a
                 href={`https://wa.me/${project.botNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block px-5 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+                className={primaryBtn}
               >
-                Try My Bot
-              </motion.a>
+                Coba bot <span aria-hidden="true">↗</span>
+              </a>
             )}
 
             {project.apkUrl && (
-              <motion.a
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                href={project.apkUrl}
-                download
-                className="inline-block px-5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-cyan-400/40 text-cyan-300 text-sm font-semibold transition"
-              >
-                ⬇ Download APK
-              </motion.a>
+              <a href={project.apkUrl} download className={primaryBtn}>
+                Unduh APK <span aria-hidden="true">↓</span>
+              </a>
             )}
           </div>
         )}
+      </header>
+
+      {cover && !project.demoUrl && (
+        <CoverBanner key={cover} src={cover} alt={project.name} />
+      )}
+
+      <div className="mt-14 space-y-20">
+        {project.demoUrl && (
+          <Reveal>
+            <Label>Demo langsung</Label>
+            <div className="overflow-hidden rounded-3xl border border-line">
+              <LiveWebPreview url={project.demoUrl} title={project.name} />
+            </div>
+          </Reveal>
+        )}
+
+        {project.uiClone === "kasir-pro" && (
+          <Reveal>
+            <Label>Demo Android interaktif</Label>
+
+            <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-line bg-panel/60 p-6 backdrop-blur md:grid-cols-2 md:p-10">
+              <div>
+                <h3 className="font-display text-4xl font-medium leading-tight tracking-tight">
+                  {project.name} di layar ponsel
+                </h3>
+                <p className="mt-4 leading-relaxed text-muted">
+                  Simulasi alur kasir, kelola produk, hitung kembalian tunai atau QRIS, struk digital, dan laporan transaksi, semuanya bisa dicoba langsung di browser.
+                </p>
+              </div>
+
+              <PhoneMockup label={`${project.name} • Android View`}>
+                <KasirProClone />
+              </PhoneMockup>
+            </div>
+          </Reveal>
+        )}
+
+        {images.length > 0 && (
+          <Reveal>
+            <Label>Screenshot</Label>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {images.map((img, i) => (
+                <button
+                  key={img.url}
+                  type="button"
+                  onClick={() => setLightboxIndex(i)}
+                  className="group block overflow-hidden rounded-3xl border border-line bg-panel/60 text-left transition-colors hover:border-accent/60"
+                >
+                  <div className="overflow-hidden">
+                    <img
+                      src={img.url}
+                      alt={img.desc || `${project.name} screenshot ${i + 1}`}
+                      loading="lazy"
+                      onError={() => markFailed(img.url)}
+                      className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+
+                  {img.desc && (
+                    <p className="border-t border-line p-4 text-sm text-muted">
+                      {img.desc}
+                    </p>
+                  )}
+                </button>
+              ))}
+            </div>
+          </Reveal>
+        )}
+
+        {videos.length > 0 && (
+          <Reveal>
+            <Label>Video demo</Label>
+
+            <div className="grid max-w-4xl grid-cols-1 gap-6">
+              {videos.map((vid) => (
+                <div
+                  key={vid.url}
+                  className="overflow-hidden rounded-3xl border border-line bg-panel/60"
+                >
+                  <video
+                    src={vid.url}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onError={() => markFailed(vid.url)}
+                    className="aspect-video w-full object-cover"
+                  />
+
+                  {vid.desc && (
+                    <p className="border-t border-line p-4 text-sm text-muted">
+                      {vid.desc}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        )}
       </div>
 
-      {(project.demoUrl || (project.demos && project.demos.length > 0)) && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400 uppercase tracking-widest">
-            🌐 Live Demo
-          </h2>
-          <LiveWebPreview
-            url={project.demoUrl}
-            demos={project.demos}
-            title={project.name}
-            defaultView={project.defaultView || "desktop"}
-          />
-        </div>
-      )}
-
-      {project.uiClone === "kasir-pro" && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400 uppercase tracking-widest">
-            📱 Interactive Android Demo
-          </h2>
-          <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center shadow-[0_0_40px_rgba(34,211,238,0.12)]">
-            <div className="space-y-3">
-              <span className="inline-block text-xs px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">
-                Android POS Flow Simulation
-              </span>
-              <h3 className="text-2xl font-bold text-white">
-                {project.name} — Mobile View
-              </h3>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                Simulasi interaktif alur kasir, kelola produk, hitung kembalian tunai/QRIS, struk digital, dan laporan transaksi langsung dari browser.
-              </p>
-            </div>
-
-            <PhoneMockup label={`${project.name} • Android View`}>
-              <KasirProClone />
-            </PhoneMockup>
-          </div>
-        </div>
-      )}
-
-      {images.length > 0 && (
-        <div className="space-y-6">
-          <h2 className="text-lg font-semibold text-cyan-400 uppercase tracking-widest">
-            🖼️ Screenshots
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {images.map((img, i) => (
-              <motion.button
-                key={img.url}
-                type="button"
-                onClick={() => setLightboxIndex(i)}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45 }}
-                className="group text-left bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(34,211,238,0.1)] hover:border-cyan-400/40 transition"
-              >
-                <img
-                  src={img.url}
-                  alt={img.desc || `${project.name} screenshot ${i + 1}`}
-                  loading="lazy"
-                  onError={() => markFailed(img.url)}
-                  className="w-full h-56 object-cover group-hover:scale-[1.03] transition duration-500"
-                />
-
-                {img.desc && (
-                  <p className="p-3 text-xs text-gray-400 text-center">{img.desc}</p>
-                )}
-              </motion.button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {videos.length > 0 && (
-        <div className="space-y-6">
-          <h2 className="text-lg font-semibold text-cyan-400 uppercase tracking-widest">
-            🎥 Demo Video
-          </h2>
-
-          <div className="max-w-4xl mx-auto grid grid-cols-1 gap-6">
-            {videos.map((vid) => (
-              <motion.div
-                key={vid.url}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(34,211,238,0.15)]"
-              >
-                <video
-                  src={vid.url}
-                  controls
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  onError={() => markFailed(vid.url)}
-                  className="w-full aspect-video object-cover"
-                />
-
-                {vid.desc && (
-                  <p className="p-3 text-sm text-gray-400 text-center">{vid.desc}</p>
-                )}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="grid sm:grid-cols-2 gap-4 pt-6 border-t border-white/10">
+      <nav aria-label="Project lain" className="mt-24 grid gap-4 sm:grid-cols-2">
         <Link
           to={`/projects/${prevProject.id}`}
-          className="group p-4 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/40 transition"
+          className="group rounded-3xl border border-line bg-panel/60 p-7 transition-colors hover:border-accent/60"
         >
-          <span className="text-xs text-gray-500">← Sebelumnya</span>
-          <p className="text-cyan-300 font-semibold group-hover:text-cyan-200">
+          <span className="text-sm text-muted">← Sebelumnya</span>
+          <p className="mt-2 font-display text-3xl font-medium transition-colors group-hover:text-accent">
             {prevProject.name}
           </p>
         </Link>
 
         <Link
           to={`/projects/${nextProject.id}`}
-          className="group p-4 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/40 transition sm:text-right"
+          className="group rounded-3xl border border-line bg-panel/60 p-7 transition-colors hover:border-accent/60 sm:text-right"
         >
-          <span className="text-xs text-gray-500">Berikutnya →</span>
-          <p className="text-cyan-300 font-semibold group-hover:text-cyan-200">
+          <span className="text-sm text-muted">Berikutnya →</span>
+          <p className="mt-2 font-display text-3xl font-medium transition-colors group-hover:text-accent">
             {nextProject.name}
           </p>
+        </Link>
+      </nav>
+
+      <div className="mt-10 flex justify-center">
+        <Link to="/contact" className={ghostBtn}>
+          Tertarik bekerja sama? Hubungi saya
         </Link>
       </div>
 

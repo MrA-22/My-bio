@@ -1,123 +1,161 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { TypeAnimation } from "react-type-animation"
-import Background from "../ui/Background"
-import Reveal from "../ui/Reveal"
-import ProfileCard from "./ProfileCard"
-import Skills from "./Skills"
-import Timeline from "./Timeline"
+import { motion, useScroll, useTransform } from "framer-motion"
 import CVModal from "./CVModal"
-import { profile, education, timeline } from "../../data/profile"
+import Counter from "../ui/Counter"
+import Magnetic from "../ui/Magnetic"
+import SplitHeadline from "../ui/SplitHeadline"
+import Tilt from "../ui/Tilt"
+import { primaryBtn, ghostBtn } from "../ui/buttons"
+import profileImg from "../../assets/profile.jpg"
+import { profile, skillGroups } from "../../data/profile"
 import { projectsData } from "../../data/projects"
 
-const typingSequence = profile.roles.flatMap((role) => [role, 1500])
-const featuredProjects = projectsData.filter((p) => p.featured)
+const headline = [
+  { w: "Saya" },
+  { w: "Arif" },
+  { w: "Rasyid," },
+  { w: "pembuat" },
+  { w: "game", em: true },
+  { w: "dan" },
+  { w: "aplikasi", em: true },
+  { w: "web.", em: true },
+]
+
+const headlineLabel = "Saya Arif Rasyid, pembuat game dan aplikasi web."
+
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.9 } },
+}
+
+const item = {
+  hidden: { opacity: 0, y: 28 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+}
+
+const stats = [
+  { label: "tahun ngoding", value: new Date().getFullYear() - profile.startYear },
+  { label: "project dibuat", value: projectsData.length },
+  { label: "teknologi dipakai", value: skillGroups.flatMap((g) => g.skills).length },
+]
 
 export default function Hero() {
+  const ref = useRef(null)
   const [showCV, setShowCV] = useState(false)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  })
+  const blobY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"])
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"])
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 pt-28 pb-20 bg-black text-white">
-      <Background particleCount={25} />
-
-      <div className="relative z-10 max-w-6xl w-full grid lg:grid-cols-3 gap-10">
-        <ProfileCard onViewCV={() => setShowCV(true)} />
-
-        <div className="lg:col-span-2 space-y-10">
-          <Reveal>
-            <p className="text-cyan-400 mb-3 tracking-widest uppercase text-xs">
-              👋 Welcome to my digital space
-            </p>
-
-            <TypeAnimation
-              sequence={typingSequence}
-              speed={50}
-              repeat={Infinity}
-              className="block min-h-[1.75rem] text-lg md:text-xl text-gray-300 mt-2"
-            />
-
-            <h1 className="text-5xl md:text-6xl font-extrabold leading-tight bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 bg-clip-text text-transparent">
-              {profile.name}
-            </h1>
-
-            <p className="text-gray-300 mt-6 leading-relaxed text-base md:text-lg">
-              Perjalanan saya di dunia teknologi berawal dari rasa penasaran sejak masa SMA tentang bagaimana sebuah ide dapat diwujudkan menjadi aplikasi dan game interaktif. Dari sana, saya berkembang menjadi developer yang tidak hanya fokus pada kode, tetapi juga pada{" "}
-              <span className="text-cyan-400 font-semibold">experience</span> dan{" "}
-              <span className="text-purple-400 font-semibold">impact</span>.
-            </p>
-
-            <p className="text-gray-300 mt-4 leading-relaxed text-base md:text-lg">
-              Saya membangun solusi sebagai{" "}
-              <span className="text-cyan-400 font-semibold">Game Developer</span> dan{" "}
-              <span className="text-purple-400 font-semibold">Web Developer</span>, dengan fokus pada arsitektur sistem yang rapi, scalable, dan user-centered. Dalam game development, saya menggunakan{" "}
-              <span className="text-cyan-400 font-semibold">C# & Unity</span>, serta mengeksplorasi{" "}
-              <span className="text-cyan-400 font-semibold">Virtual Reality (VR)</span> dan{" "}
-              <span className="text-cyan-400 font-semibold">Unreal Engine</span> untuk membangun pengalaman 3D yang lebih imersif.
-            </p>
-
-            <p className="text-gray-300 mt-4 leading-relaxed text-base md:text-lg">
-              Di sisi web, saya mengembangkan antarmuka modern menggunakan{" "}
-              <span className="text-purple-400 font-semibold">React & Tailwind CSS</span>, didukung dengan{" "}
-              <span className="text-purple-400 font-semibold">Node.js</span> dan{" "}
-              <span className="text-purple-400 font-semibold">Python</span> untuk logic dan backend integration.
-            </p>
-
-            <p className="text-gray-300 mt-4 leading-relaxed text-base md:text-lg">
-              Saat ini saya terus membangun berbagai proyek, mengeksplorasi teknologi baru, dan mengasah kemampuan untuk menciptakan solusi digital yang tidak hanya fungsional, tetapi juga memberikan pengalaman yang{" "}
-              <span className="text-cyan-400 font-semibold">intuitif</span>,{" "}
-              <span className="text-purple-400 font-semibold">immersive</span>, dan{" "}
-              <span className="text-pink-400 font-semibold">memorable</span>.
-            </p>
-          </Reveal>
-
-          <Skills />
-          <Timeline title="Education" items={education} accent="cyan" />
-          <Timeline title="Journey" items={timeline} accent="purple" />
-
-          {featuredProjects.map((project) => (
-            <Reveal key={project.id}>
-              <Link
-                to={`/projects/${project.id}`}
-                className="block bg-gradient-to-br from-white/5 to-transparent backdrop-blur-xl p-6 rounded-3xl border border-white/10 hover:border-cyan-400/40 hover:-translate-y-1 transition duration-300"
-              >
-                <h2 className="text-lg font-semibold mb-3 text-cyan-400">
-                  🚀 Featured Project
-                </h2>
-
-                <div className="bg-white/5 p-5 rounded-2xl border border-white/10">
-                  <p className="font-semibold text-lg">{project.name}</p>
-                  <p className="text-gray-400 text-sm mt-1 leading-relaxed">
-                    {project.desc}
-                  </p>
-
-                  {project.tech.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {project.tech.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="mt-3 text-xs text-cyan-300">
-                    Click to view details →
-                  </div>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+    <header ref={ref} className="relative isolate overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <motion.div
+          style={{ y: blobY }}
+          className="absolute -left-32 -top-24 h-[30rem] w-[30rem]"
+        >
+          <div className="h-full w-full rounded-full bg-glow/25 blur-[120px] animate-aurora" />
+        </motion.div>
+        <motion.div
+          style={{ y: blobY }}
+          className="absolute -right-24 top-1/3 h-[26rem] w-[26rem]"
+        >
+          <div className="h-full w-full rounded-full bg-accent/15 blur-[120px] animate-aurora [animation-delay:-9s]" />
+        </motion.div>
       </div>
+
+      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-20 pt-36 md:pt-44 lg:grid-cols-[1.25fr_1fr]">
+        <div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent"
+          >
+            <span className="h-px w-8 bg-accent" />
+            {profile.role}
+          </motion.p>
+
+          <SplitHeadline
+            words={headline}
+            label={headlineLabel}
+            className="mt-6 font-display text-6xl font-medium leading-[0.98] tracking-tight text-balance sm:text-7xl lg:text-8xl"
+          />
+
+          <motion.div variants={container} initial="hidden" animate="show">
+            <motion.p variants={item} className="mt-8 max-w-xl text-lg leading-relaxed text-muted">
+              Mahasiswa Informatika yang membuat game dengan Unity dan C#, serta antarmuka web dengan React dan Tailwind CSS. Sedang mendalami {profile.learning.join(" dan ")}.
+            </motion.p>
+
+            <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Link to="/projects" className={primaryBtn}>
+                  Lihat project <span aria-hidden="true">→</span>
+                </Link>
+              </Magnetic>
+              <Magnetic>
+                <Link to="/contact" className={ghostBtn}>
+                  Hubungi saya
+                </Link>
+              </Magnetic>
+              <button
+                type="button"
+                onClick={() => setShowCV(true)}
+                className="px-3 py-3 text-sm text-muted underline underline-offset-4 decoration-line transition-colors hover:text-accent hover:decoration-accent"
+              >
+                Lihat CV
+              </button>
+            </motion.div>
+          </motion.div>
+        </div>
+
+        <motion.div style={{ y: photoY }} className="mx-auto w-64 sm:w-72 lg:w-80">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Tilt>
+              <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-b-3xl rounded-t-[999px] border border-accent/40" />
+
+              <div className="relative aspect-[3/4] overflow-hidden rounded-b-3xl rounded-t-[999px] border border-line bg-panel">
+                <img
+                  src={profileImg}
+                  alt={`Foto ${profile.name}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <span className="absolute -left-6 top-16 animate-float rounded-full border border-line bg-paper/80 px-4 py-2 text-xs font-medium backdrop-blur">
+                Unity dan C#
+              </span>
+              <span className="absolute -right-4 bottom-20 animate-float rounded-full border border-line bg-paper/80 px-4 py-2 text-xs font-medium backdrop-blur [animation-delay:-3s]">
+                UM Parepare
+              </span>
+            </Tilt>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      <dl className="mx-auto grid max-w-6xl grid-cols-3 gap-6 px-6 pb-20">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col-reverse border-t border-line pt-5">
+            <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+            <dd className="font-display text-5xl font-medium md:text-7xl">
+              <Counter to={stat.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       <CVModal
         open={showCV}
         onClose={() => setShowCV(false)}
         url={profile.cvUrl}
       />
-    </section>
+    </header>
   )
 }
