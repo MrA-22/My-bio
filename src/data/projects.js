@@ -8,7 +8,7 @@ export const projectsData = [
     tech: [],
     images: [
       {
-        url: "/images/WebStore/dashboard.png",
+        url: "/images/WebSIS/dashboard.png",
         desc: "Tampilan antarmuka demo",
       },
     ],
