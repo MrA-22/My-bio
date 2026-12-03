@@ -64,7 +64,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-6 py-6 text-sm text-muted sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-6 pb-28 pt-6 text-sm text-muted sm:flex-row sm:items-center">
           <p>
             &copy; {new Date().getFullYear()} {profile.name}. Dibuat dengan React dan Tailwind CSS.
           </p>

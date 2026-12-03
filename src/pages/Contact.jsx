@@ -60,7 +60,7 @@ export default function Contact() {
   const feedback = statusMessages[status]
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-6 pb-24 pt-36 md:pt-44 lg:grid-cols-2">
+    <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-6 pb-24 pt-20 md:pt-28 lg:grid-cols-2">
       <div>
         <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
           <span className="h-px w-8 bg-accent" />

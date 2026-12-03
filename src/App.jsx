@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react"
 import { Routes, Route, useLocation } from "react-router-dom"
 import { AnimatePresence, motion } from "framer-motion"
-import Navbar from "./components/layout/Navbar"
+import Dock from "./components/layout/Dock"
 import Footer from "./components/layout/Footer"
 import ScrollProgress from "./components/ui/ScrollProgress"
+import CursorGlow from "./components/ui/CursorGlow"
 import Home from "./pages/Home"
 
 const Projects = lazy(() => import("./pages/Projects"))
@@ -23,9 +24,9 @@ export default function App() {
   const location = useLocation()
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
+    <div className="relative isolate flex min-h-screen flex-col bg-paper text-ink">
       <ScrollProgress />
-      <Navbar />
+      <CursorGlow />
 
       <main className="flex-1">
         <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
@@ -50,6 +51,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <Dock />
     </div>
   )
 }

@@ -183,7 +183,7 @@ export default function ProjectDetail() {
   const nextProject = projectsData[(projectIndex + 1) % total]
 
   return (
-    <div className="mx-auto max-w-5xl px-6 pb-24 pt-36 md:pt-44">
+    <div className="mx-auto max-w-5xl px-6 pb-24 pt-20 md:pt-28">
       <Link
         to="/projects"
         className="text-sm text-muted transition-colors hover:text-accent"

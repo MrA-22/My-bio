@@ -32,7 +32,7 @@ export default function Projects() {
       : projectsData.filter((p) => p.section === key).length
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-24 pt-36 md:pt-44">
+    <div className="mx-auto max-w-6xl px-6 pb-24 pt-20 md:pt-28">
       <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
         <span className="h-px w-8 bg-accent" />
         Portofolio

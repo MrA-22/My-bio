@@ -67,7 +67,7 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-20 pt-36 md:pt-44 lg:grid-cols-[1.25fr_1fr]">
+      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-20 pt-24 md:pt-32 lg:grid-cols-[1.25fr_1fr]">
         <div>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
